@@ -1,0 +1,195 @@
+import java.util.Scanner;
+
+class Ticket {
+    int ticketId;
+    String customerName;
+    String issueDescription;
+    String priority;
+    Ticket next;
+    Ticket prev;
+
+    Ticket(int ticketId, String customerName, String issueDescription, String priority) {
+        this.ticketId = ticketId;
+        this.customerName = customerName;
+        this.issueDescription = issueDescription;
+        this.priority = priority;
+        this.next = null;
+        this.prev = null;
+    }
+}
+
+class TicketQueue {
+    Ticket head = null;
+    Ticket tail = null;
+
+    void addTicket(int id, String name, String desc, String priority) {
+        Ticket newNode = new Ticket(id, name, desc, priority);
+        if (head == null) {
+            head = tail = newNode;
+        } else {
+            tail.next = newNode;
+            newNode.prev = tail;
+            tail = newNode;
+        }
+        System.out.println("Ticket added successfully.");
+    }
+
+    void resolveTicket() {
+        if (head == null) {
+            System.out.println("Queue is empty.");
+            return;
+        }
+
+        System.out.println("Resolved Ticket ID: " + head.ticketId);
+        head = head.next;
+
+        if (head != null) {
+            head.prev = null;
+        } else {
+            tail = null;
+        }
+    }
+
+    void escalateTicket(int id) {
+        if (head == null || head.ticketId == id)
+            return;
+
+        Ticket curr = head;
+        while (curr != null && curr.ticketId != id) {
+            curr = curr.next;
+        }
+
+        if (curr == null) {
+            System.out.println("Ticket not found.");
+            return;
+        }
+
+        // Remove curr from its position
+        if (curr.next != null)
+            curr.next.prev = curr.prev;
+        else
+            tail = curr.prev;
+
+        curr.prev.next = curr.next;
+
+        // Move to front
+        curr.prev = null;
+        curr.next = head;
+        head.prev = curr;
+        head = curr;
+
+        System.out.println("Ticket " + id + " escalated to front.");
+    }
+
+    void cancelTicket(int id) {
+        if (head == null)
+            return;
+
+        Ticket curr = head;
+        while (curr != null && curr.ticketId != id) {
+            curr = curr.next;
+        }
+
+        if (curr == null) {
+            System.out.println("Ticket not found.");
+            return;
+        }
+
+        if (curr == head) {
+            head = curr.next;
+            if (head != null)
+                head.prev = null;
+            else
+                tail = null;
+        } else if (curr == tail) {
+            tail = curr.prev;
+            tail.next = null;
+        } else {
+            curr.prev.next = curr.next;
+            curr.next.prev = curr.prev;
+        }
+
+        System.out.println("Ticket " + id + " cancelled.");
+    }
+
+    int findTicket(int id) {
+        Ticket temp = head;
+        int pos = 1;
+        while (temp != null) {
+            if (temp.ticketId == id)
+                return pos;
+            temp = temp.next;
+            pos++;
+        }
+        return -1;
+    }
+
+    void listTickets() {
+        if (head == null) {
+            System.out.println("Queue is empty.");
+            return;
+        }
+
+        Ticket temp = head;
+        System.out.println("\n--- Current Ticket Queue ---");
+        while (temp != null) {
+            System.out.println("ID: " + temp.ticketId +
+                    " | Name: " + temp.customerName +
+                    " | Priority: " + temp.priority);
+            temp = temp.next;
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        TicketQueue supportQueue = new TicketQueue();
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        do {
+            System.out.println("\n1. Add Ticket\n2. Resolve Ticket\n3. Escalate Ticket\n4. Cancel Ticket\n5. Find Ticket\n6. List Tickets\n0. Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter ID: ");
+                    int id = sc.nextInt();
+                    sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Issue: ");
+                    String desc = sc.nextLine();
+                    System.out.print("Enter Priority: ");
+                    String pri = sc.nextLine();
+                    supportQueue.addTicket(id, name, desc, pri);
+                    break;
+
+                case 2:
+                    supportQueue.resolveTicket();
+                    break;
+
+                case 3:
+                    System.out.print("Enter ID to Escalate: ");
+                    supportQueue.escalateTicket(sc.nextInt());
+                    break;
+
+                case 4:
+                    System.out.print("Enter ID to Cancel: ");
+                    supportQueue.cancelTicket(sc.nextInt());
+                    break;
+
+                case 5:
+                    System.out.print("Enter ID to Find: ");
+                    int p = supportQueue.findTicket(sc.nextInt());
+                    System.out.println(p == -1 ? "Not found" : "Position: " + p);
+                    break;
+
+                case 6:
+                    supportQueue.listTickets();
+                    break;
+            }
+        } while (choice != 0);
+    }
+}

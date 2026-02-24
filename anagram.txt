@@ -1,0 +1,28 @@
+
+function anagram(s1,s2){
+    if(s1.length!=s2.length){
+        return false;
+    }
+    let counts1=new Array(26).fill(0);
+    let counts2=new Array(26).fill(0);
+    for(let i=0;i<s1.length;i++){
+        counts1[s1.charCodeAt(i)-97]++;
+        counts2[s2.charCodeAt(i)-97]++;
+    }
+    for(let i=0;i<26;i++){
+        if(counts1[i]!=counts2[i]){
+            return false;
+        }
+    }
+    return true;
+}
+
+        
+let s1="bhar";
+let s2="rhab";
+if(anagram(s1,s2)){
+    console.log("IT IS ANAGRAM");
+}
+else{
+    console.log("IT IS NOT ANAGRAM");
+}

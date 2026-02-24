@@ -1,0 +1,133 @@
+// LogisticsCompany.java
+abstract class Delivery {
+    protected int id;
+    protected double weight;
+    protected String destination;
+
+    public Delivery(int id, double weight, String destination) {
+        this.id = id;
+        this.weight = weight;
+        this.destination = destination;
+    }
+
+    // Concrete method
+    public void printLabel() {
+        System.out.println("Delivery ID: " + id);
+        System.out.println("Weight: " + weight + " kg");
+        System.out.println("Destination: " + destination);
+    }
+
+    // Abstract method
+    public abstract double calculateCost();
+}
+
+// Interfaces
+interface Trackable {
+    void trackStatus();
+}
+
+interface Insurable {
+    double insuranceAmount();
+}
+
+interface TemperatureControlled {
+    void maintainTemperature();
+}
+
+// Standard Delivery
+class StandardDelivery extends Delivery implements Trackable {
+    public StandardDelivery(int id, double weight, String destination) {
+        super(id, weight, destination);
+    }
+
+    @Override
+    public double calculateCost() {
+        return weight * 5; // simple cost logic
+    }
+
+    @Override
+    public void trackStatus() {
+        System.out.println("Standard Delivery is being tracked.");
+    }
+}
+
+// Express Delivery
+class ExpressDelivery extends Delivery implements Trackable, Insurable {
+    public ExpressDelivery(int id, double weight, String destination) {
+        super(id, weight, destination);
+    }
+
+    @Override
+    public double calculateCost() {
+        return weight * 10; // higher cost for express
+    }
+
+    @Override
+    public void trackStatus() {
+        System.out.println("Express Delivery is being tracked.");
+    }
+
+    @Override
+    public double insuranceAmount() {
+        return calculateCost() * 0.2; // 20% of cost as insurance
+    }
+}
+
+// International Delivery
+class InternationalDelivery extends Delivery implements Trackable, Insurable, TemperatureControlled {
+    public InternationalDelivery(int id, double weight, String destination) {
+        super(id, weight, destination);
+    }
+
+    @Override
+    public double calculateCost() {
+        return weight * 20; // expensive international shipping
+    }
+
+    @Override
+    public void trackStatus() {
+        System.out.println("International Delivery is being tracked.");
+    }
+
+    @Override
+    public double insuranceAmount() {
+        return calculateCost() * 0.3; // 30% of cost as insurance
+    }
+
+    @Override
+    public void maintainTemperature() {
+        System.out.println("Temperature is being maintained for sensitive goods.");
+    }
+}
+
+// Main class
+public class Main {
+    public static void main(String[] args) {
+        Delivery standard = new StandardDelivery(101, 5.0, "Chennai");
+        Delivery express = new ExpressDelivery(102, 3.0, "Bangalore");
+        Delivery international = new InternationalDelivery(103, 10.0, "New York");
+
+        // Standard Delivery
+        System.out.println("=== Standard Delivery ===");
+        standard.printLabel();
+        System.out.println("Cost: " + standard.calculateCost());
+        ((Trackable) standard).trackStatus();
+        System.out.println();
+
+        // Express Delivery
+        System.out.println("=== Express Delivery ===");
+        express.printLabel();
+        System.out.println("Cost: " + express.calculateCost());
+        ((Trackable) express).trackStatus();
+        System.out.println("Insurance: " + ((Insurable) express).insuranceAmount());
+        System.out.println();
+
+        // International Delivery
+        System.out.println("=== International Delivery ===");
+        international.printLabel();
+        System.out.println("Cost: " + international.calculateCost());
+        ((Trackable) international).trackStatus();
+        System.out.println("Insurance: " + ((Insurable) international).insuranceAmount());
+        ((TemperatureControlled) international).maintainTemperature();
+    }
+}
